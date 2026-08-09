@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EOS Labs — Power Systems Engineering, Bangladesh (Work in Progress)</title>
+<meta name="description" content="Automated engineering tools for solar interconnection and net-metering design in Bangladesh. Not a finished product — a free working calculator, and an open request for help validating the work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FDFBF7;
+    --white:#FFFFFF;
+    --silver:#ADADA6;
+    --silver-light:#ECEBE6;
+    --border:#D9D7CF;
+    --charcoal:#222222;
+    --muted:#6F6E67;
+    --maroon:#7B1113;
+    --maroon-hover:#5E0D0F;
+    --maroon-light:#F4E4E4;
+    --pass-green:#3F6B4F;
+    --font-display:'Fraunces', serif;
+    --font-body:'Inter', sans-serif;
+    --font-mono:'IBM Plex Mono', monospace;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--cream);
+    color:var(--charcoal);
+    font-family:var(--font-body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;}
+  img,svg{display:block; max-width:100%;}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 24px;}
+  .eyebrow{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:.13em;
+    text-transform:uppercase;
+    color:var(--maroon);
+    font-weight:500;
+  }
+  h1,h2,h3{font-family:var(--font-display); font-weight:600; letter-spacing:-0.01em; color:var(--charcoal);}
+  ::selection{background:var(--maroon); color:var(--cream);}
+  a:focus-visible, button:focus-visible{outline:2px solid var(--maroon); outline-offset:3px;}
+
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(253,251,247,.94);
+    backdrop-filter:blur(8px);
+    border-bottom:2px solid var(--maroon);
+  }
+  .nav{display:flex; align-items:center; justify-content:space-between; padding:18px 24px;}
+  .wordmark{font-family:var(--font-display); font-weight:700; font-size:20px; letter-spacing:.01em; color:var(--charcoal);}
+  .wordmark span{color:var(--maroon);}
+  .nav-links{display:flex; gap:28px; font-size:14.5px;}
+  .nav-links a{text-decoration:none; color:var(--muted); transition:color .15s; margin-right:28px; font-weight:500;}
+  .nav-links a:last-child{margin-right:0;}
+  .nav-links a:hover{color:var(--maroon);}
+  .nav-cta{
+    font-size:14px; font-weight:600; padding:9px 18px; border-radius:2px;
+    background:var(--maroon); color:var(--cream); text-decoration:none; border:1px solid var(--maroon);
+    transition:background .15s;
+  }
+  .nav-cta:hover{background:var(--maroon-hover);}
+
+  .hero{padding:72px 0 40px; border-bottom:1px solid var(--border);}
+  .hero-grid{display:grid; grid-template-columns:1.05fr .95fr; gap:56px; align-items:center;}
+  .hero h1{font-size:40px; line-height:1.16; margin:16px 0 20px;}
+  .hero p.lead{font-size:16.5px; color:var(--muted); max-width:48ch; margin-bottom:28px;}
+  .hero-ctas{display:flex; gap:14px; flex-wrap:wrap;}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    font-family:var(--font-body); font-weight:600; font-size:14.5px;
+    padding:13px 22px; border-radius:2px; text-decoration:none;
+    border:1px solid transparent; transition:transform .12s, border-color .15s, background .15s;
+  }
+  .btn-primary{background:var(--maroon); color:var(--cream); border-color:var(--maroon);}
+  .btn-primary:hover{background:var(--maroon-hover); transform:translateY(-1px);}
+  .btn-ghost{border-color:var(--charcoal); color:var(--charcoal);}
+  .btn-ghost:hover{border-color:var(--maroon); color:var(--maroon);}
+
+  .sld-frame{
+    background:var(--white); border:1px solid var(--border); border-top:3px solid var(--maroon); border-radius:2px;
+    padding:22px 20px 14px;
+  }
+  .sld-frame-label{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--muted);
+    text-transform:uppercase; letter-spacing:.08em; margin-bottom:10px;
+  }
+  .status-dot{width:7px; height:7px; border-radius:50%; background:var(--pass-green); display:inline-block; margin-right:6px; animation:pulse 2.4s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{opacity:1;} 50%{opacity:.35;}}
+  .sld-readout{font-family:var(--font-mono); fill:var(--maroon); font-size:12px;}
+  .sld-readout-green{fill:var(--pass-green);}
+  .sld-label{font-family:var(--font-mono); fill:var(--muted); font-size:10.5px;}
+  .sld-line{stroke:var(--silver); stroke-width:2; fill:none;}
+  .sld-line-live{stroke:var(--maroon); stroke-width:2.5; fill:none; stroke-dasharray:6 5; animation:flow 1.6s linear infinite;}
+  @keyframes flow{to{stroke-dashoffset:-22;}}
+  .sld-bus{stroke:var(--charcoal); stroke-width:4; stroke-linecap:round;}
+  .sld-node{fill:var(--white); stroke:var(--silver); stroke-width:1.5;}
+  .sld-node-active{fill:var(--white); stroke:var(--maroon); stroke-width:1.5;}
+  .sld-caption{font-family:var(--font-mono); font-size:10.5px; color:var(--muted); text-align:center; padding-top:10px; border-top:1px dashed var(--border); margin-top:4px;}
+
+  section{padding:52px 0;}
+  .section-head{max-width:62ch; margin-bottom:30px;}
+  .section-head h2{font-size:27px; margin:10px 0 12px;}
+  .section-head p{color:var(--muted); font-size:15.5px;}
+
+  .status{background:var(--silver-light); border-top:1px solid var(--border); border-bottom:1px solid var(--border);}
+  .status-grid{display:grid; grid-template-columns:1fr 1fr; gap:36px; margin-top:8px;}
+  .status-col h3{font-family:var(--font-mono); font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--maroon); margin-bottom:14px; font-weight:600;}
+  .status-col ul{list-style:none;}
+  .status-col li{
+    padding:10px 0 10px 20px; position:relative; font-size:14.5px; color:var(--charcoal);
+    border-bottom:1px solid var(--border);
+  }
+  .status-col li:last-child{border-bottom:none;}
+  .status-col li::before{content:"—"; position:absolute; left:0; color:var(--maroon);}
+
+  .calc-intro{
+    background:var(--white); border:1px solid var(--border); border-left:3px solid var(--maroon); border-radius:2px;
+    padding:20px 22px; margin-bottom:24px; font-size:14.5px; color:var(--charcoal); line-height:1.65;
+  }
+  .calc-intro strong{color:var(--maroon);}
+  .calc-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:24px; align-items:start;}
+  .calc-inputs{
+    background:var(--silver-light); border:1px solid var(--border); border-radius:2px;
+    padding:26px 24px; display:grid; grid-template-columns:1fr 1fr; gap:0 28px;
+  }
+  .calc-col h4{font-family:var(--font-mono); font-size:12px; color:var(--maroon); text-transform:uppercase; letter-spacing:.06em; margin-bottom:14px; font-weight:500;}
+  .calc-col label{display:flex; flex-direction:column; gap:5px; font-size:12.5px; color:var(--muted); margin-bottom:14px;}
+  .calc-col input{
+    font-family:var(--font-mono); font-size:14px; color:var(--charcoal); background:var(--white);
+    border:1px solid var(--border); border-radius:2px; padding:8px 10px; width:100%;
+  }
+  .calc-col input:focus{outline:none; border-color:var(--maroon);}
+  .calc-results{
+    background:var(--white); border:1px solid var(--border); border-top:3px solid var(--maroon); border-radius:2px; padding:24px;
+    position:sticky; top:90px;
+  }
+  .calc-check{
+    display:flex; justify-content:space-between; align-items:baseline; gap:12px;
+    padding:12px 0; border-bottom:1px solid var(--border); font-size:13px;
+  }
+  .calc-check:last-child{border-bottom:none;}
+  .calc-check .label{color:var(--muted);}
+  .calc-check .value{font-family:var(--font-mono); text-align:right;}
+  .calc-pass{color:var(--pass-green); font-weight:600;}
+  .calc-fail{color:var(--maroon); font-weight:600;}
+  .calc-note{font-size:12px; color:var(--muted); margin-top:14px; line-height:1.5; padding-top:14px; border-top:1px dashed var(--border);}
+
+  .report-strip{
+    display:flex; align-items:center; justify-content:space-between; gap:24px;
+    background:var(--silver-light); border:1px solid var(--border); border-radius:2px;
+    padding:28px 30px; flex-wrap:wrap;
+  }
+  .report-strip h3{font-size:19px; margin-bottom:6px;}
+  .report-strip p{color:var(--muted); font-size:14px; max-width:52ch;}
+
+  .about-grid{display:grid; grid-template-columns:auto 1fr; gap:28px; align-items:start;}
+  .about-mark{
+    width:56px; height:56px; border-radius:50%; border:2px solid var(--maroon);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-mono); color:var(--maroon); font-size:13px; flex-shrink:0;
+  }
+  .about p{color:var(--muted); max-width:66ch; margin-bottom:10px; font-size:15px;}
+  .about strong{color:var(--charcoal); font-weight:600;}
+
+  .contact{text-align:center; padding:64px 0 54px;}
+  .contact h2{font-size:28px; margin-bottom:14px;}
+  .contact p{color:var(--muted); margin-bottom:26px;}
+  footer{border-top:2px solid var(--maroon); padding:24px 0; font-size:13px; color:var(--muted);}
+  .footer-row{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;}
+
+  @media (max-width:860px){
+    .hero-grid{grid-template-columns:1fr;}
+    .status-grid{grid-template-columns:1fr;}
+    .about-grid{grid-template-columns:1fr;}
+    .hero h1{font-size:32px;}
+    .nav-links{display:none;}
+    .report-strip{flex-direction:column; align-items:flex-start;}
+    .calc-grid{grid-template-columns:1fr;}
+    .calc-inputs{grid-template-columns:1fr;}
+    .calc-results{position:static;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .status-dot, .sld-line-live{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="wordmark">EOS<span>·</span>LABS</div>
+    <nav class="nav-links">
+      <a href="#calculator">Try it</a>
+      <a href="#validate">Validate with us</a>
+      <a href="#about">About</a>
+    </nav>
+    <a class="nav-cta" href="#contact">Get in touch</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Power systems engineering — Bangladesh · Work in progress</p>
+      <h1>Here's what we've built so far — try it yourself.</h1>
+      <p class="lead">We're building automated engineering tools for solar interconnection and net-metering design in Bangladesh. This isn't a finished product pitch — it's a free, working calculator, and an open request for help checking the work against real industry practice.</p>
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href="#calculator">Try the calculator</a>
+        <a class="btn btn-ghost" href="#contact">Get in touch</a>
+      </div>
+    </div>
+
+    <div class="sld-frame">
+      <div class="sld-frame-label">
+        <span><span class="status-dot"></span>PCC — single line diagram</span>
+        <span>11 kV</span>
+      </div>
+      <svg viewBox="0 0 460 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Simplified single-line diagram of a solar interconnection: utility source through incoming cable to an 11kV busbar, splitting to a factory transformer and load, and a solar transformer and PV array.">
+        <circle cx="70" cy="40" r="16" class="sld-node"/>
+        <text x="70" y="20" text-anchor="middle" class="sld-label">UTILITY</text>
+        <line x1="70" y1="56" x2="70" y2="90" class="sld-line"/>
+        <text x="86" y="76" class="sld-label">185mm² XLPE</text>
+        <line x1="30" y1="90" x2="330" y2="90" class="sld-bus"/>
+        <text x="30" y="108" class="sld-readout">0.9991 pu</text>
+        <line x1="120" y1="90" x2="120" y2="130" class="sld-line"/>
+        <circle cx="112" cy="146" r="13" class="sld-node"/>
+        <circle cx="128" cy="146" r="13" class="sld-node"/>
+        <text x="150" y="150" class="sld-label">1600 kVA</text>
+        <line x1="120" y1="159" x2="120" y2="200" class="sld-line"/>
+        <rect x="95" y="200" width="50" height="34" rx="2" class="sld-node"/>
+        <text x="120" y="221" text-anchor="middle" class="sld-readout">92.1%</text>
+        <text x="120" y="250" text-anchor="middle" class="sld-label">FACTORY LOAD</text>
+        <line x1="260" y1="90" x2="260" y2="130" class="sld-line-live"/>
+        <circle cx="252" cy="146" r="13" class="sld-node-active"/>
+        <circle cx="268" cy="146" r="13" class="sld-node-active"/>
+        <text x="290" y="150" class="sld-label">630 kVA</text>
+        <line x1="260" y1="159" x2="260" y2="200" class="sld-line-live"/>
+        <rect x="235" y="200" width="50" height="34" rx="2" class="sld-node-active"/>
+        <text x="260" y="221" text-anchor="middle" class="sld-readout-green" style="font-family:var(--font-mono); font-size:11px;">480 kW</text>
+        <text x="260" y="250" text-anchor="middle" class="sld-label">ROOFTOP PV</text>
+        <text x="200" y="285" text-anchor="middle" class="sld-readout" style="font-size:11px;">Ikss = 13.15 kA @ PCC</text>
+      </svg>
+      <div class="sld-caption">Illustrative example — numbers from a real validated study, diagram simplified for display</div>
+    </div>
+  </div>
+</section>
+
+<section class="status">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Plainly put</p>
+      <h2>Done so far, and what's next</h2>
+    </div>
+    <div class="status-grid">
+      <div class="status-col">
+        <h3>Done</h3>
+        <ul>
+          <li>Built a power-systems calculation engine and checked it against internationally published reference cases, not just against itself</li>
+          <li>Cross-referenced key assumptions against real Bangladesh utility equipment records</li>
+          <li>Used the engine's own checks to catch and correct a real design safety margin before any hardware would've been bought</li>
+          <li>Rebuilt the diagram format to match how real submitted engineering drawings actually look</li>
+          <li>Built one calculator you can actually try below — real math, not a mockup</li>
+        </ul>
+      </div>
+      <div class="status-col">
+        <h3>Next</h3>
+        <ul>
+          <li>Get engineers who do this professionally to check our work against real submitted reports</li>
+          <li>Fix whatever that turns up before showing full reports publicly</li>
+          <li>Expand from one calculator to the full design-package workflow</li>
+          <li>Only after that: define services and pricing</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="calculator">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Try it — runs in your browser, no server</p>
+      <h2>String safety checker</h2>
+    </div>
+    <div class="calc-intro">
+      <strong>What this actually checks:</strong> when a solar panel string gets cold, its voltage rises — on a genuinely cold morning, a string that's too long can exceed what the inverter is rated for and damage it. When it gets hot, voltage drops — too short a string won't perform well or may fall out of the inverter's tracking range. This tool runs that exact temperature-corrected voltage check, live, using the same math as the underlying engine. Pre-filled with real JA Solar and Huawei datasheet numbers below — change any field to test your own design.
+    </div>
+    <div class="calc-grid">
+      <div class="calc-inputs">
+        <div class="calc-col">
+          <h4>Module</h4>
+          <label>Voc @ STC (V)<input type="number" id="c_voc" value="51.80" step="0.01"></label>
+          <label>Vmpp @ STC (V)<input type="number" id="c_vmpp" value="43.24" step="0.01"></label>
+          <label>Temp. coeff. Voc (%/°C)<input type="number" id="c_tcvoc" value="-0.260" step="0.001"></label>
+          <label>Temp. coeff. Pmax (%/°C)<input type="number" id="c_tcpmax" value="-0.300" step="0.001"></label>
+          <label>Modules per string<input type="number" id="c_n" value="19" step="1"></label>
+        </div>
+        <div class="calc-col">
+          <h4>Inverter</h4>
+          <label>Max DC voltage (V)<input type="number" id="c_maxdc" value="1100" step="1"></label>
+          <label>MPPT min (V)<input type="number" id="c_mpptmin" value="200" step="1"></label>
+          <label>MPPT max (V)<input type="number" id="c_mpptmax" value="1000" step="1"></label>
+          <h4 style="margin-top:18px;">Site design temperatures</h4>
+          <label>Record low (°C)<input type="number" id="c_tlow" value="11" step="1"></label>
+          <label>Record high (°C)<input type="number" id="c_thigh" value="43" step="1"></label>
+        </div>
+      </div>
+      <div class="calc-results" id="calc-results">
+        <button class="btn btn-primary" id="calc-run" style="width:100%; justify-content:center; margin-bottom:18px;">Check design</button>
+        <div id="calc-output"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="validate">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Help me validate this</p>
+      <h2>I'll trade you the method for the ground truth</h2>
+      <p>The engine behind this is benchmarked against IEEE/CIGRE standard test cases and real DPDC equipment records — but no real EPC has reviewed the actual output yet. If you've got a redacted or sample net-metering design package or interconnection study you're willing to share for comparison, I'd genuinely be grateful — and happy to share back what the comparison turns up.</p>
+    </div>
+    <div class="report-strip">
+      <div>
+        <h3>Have a real report to compare against?</h3>
+        <p>Even one redacted SLD or sizing calculation helps check this against actual industry practice, not just what I think good practice looks like.</p>
+      </div>
+      <a class="btn btn-primary" href="mailto:hello@eoslabs.com?subject=Validation%20-%20sample%20report">Share a sample</a>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap about-grid about">
+    <div class="about-mark">BUET<br>EEE</div>
+    <div>
+      <p class="eyebrow">Who's behind this</p>
+      <h2 style="font-size:23px; margin:10px 0 16px;">Built by a power systems engineer, still building.</h2>
+      <p>EOS Labs is an independent power systems engineering practice run by a <strong>BUET EEE graduate</strong> with a background in grid optimization and Bangladesh power-sector data analysis. This is early — the engineering is validated, the industry feedback isn't, yet.</p>
+      <p>Built with <strong>pandapower</strong> for load flow and short-circuit analysis and <strong>IEC 60909</strong> methodology for fault studies. No packages or pricing published yet — that comes after the validation above.</p>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <p class="eyebrow">Get in touch</p>
+    <h2>Have feedback, or a report to share?</h2>
+    <p>Whether it's a correction, a sample report, or just a question — happy to hear it.</p>
+    <div class="hero-ctas" style="justify-content:center;">
+      <a class="btn btn-primary" href="mailto:hello@eoslabs.com">Email us</a>
+      <a class="btn btn-ghost" href="https://linkedin.com/in/YOUR-PROFILE" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-row">
+    <span>© 2026 EOS Labs. Independent power systems engineering practice.</span>
+    <span>Dhaka, Bangladesh</span>
+  </div>
+</footer>
+
+<script>
+function voltageTempCorrected(vStc, tempCoeffPctPerC, deltaTC) {
+  return vStc * (1 + (tempCoeffPctPerC / 100) * deltaTC);
+}
+
+function runCalc() {
+  const voc = parseFloat(document.getElementById('c_voc').value);
+  const vmpp = parseFloat(document.getElementById('c_vmpp').value);
+  const tcVoc = parseFloat(document.getElementById('c_tcvoc').value);
+  const tcPmax = parseFloat(document.getElementById('c_tcpmax').value);
+  const n = parseInt(document.getElementById('c_n').value, 10);
+  const maxDc = parseFloat(document.getElementById('c_maxdc').value);
+  const mpptMin = parseFloat(document.getElementById('c_mpptmin').value);
+  const mpptMax = parseFloat(document.getElementById('c_mpptmax').value);
+  const tLow = parseFloat(document.getElementById('c_tlow').value);
+  const tHigh = parseFloat(document.getElementById('c_thigh').value);
+
+  const out = document.getElementById('calc-output');
+  if ([voc,vmpp,tcVoc,tcPmax,n,maxDc,mpptMin,mpptMax,tLow,tHigh].some(v => isNaN(v))) {
+    out.innerHTML = '<div class="calc-note" style="color:#7B1113;">Fill in every field with a number.</div>';
+    return;
+  }
+
+  const deltaTCold = tLow - 25;
+  const vocColdPerModule = voltageTempCorrected(voc, tcVoc, deltaTCold);
+  const vocColdString = vocColdPerModule * n;
+  const marginPct = (maxDc - vocColdString) / maxDc * 100;
+  const check1Pass = vocColdString <= maxDc;
+
+  const deltaTHot = tHigh - 25;
+  const vmppHotPerModule = voltageTempCorrected(vmpp, tcPmax, deltaTHot);
+  const vmppHotString = vmppHotPerModule * n;
+  const check2Pass = vmppHotString >= mpptMin;
+
+  const vmppStcString = vmpp * n;
+  const check3Pass = vmppStcString <= mpptMax;
+
+  function row(label, value, pass) {
+    return `<div class="calc-check"><span class="label">${label}</span><span class="value ${pass ? 'calc-pass' : 'calc-fail'}">${value} ${pass ? '\u2713 PASS' : '\u2717 FAIL'}</span></div>`;
+  }
+
+  let html = '';
+  html += row('Cold Voc (' + tLow + '\u00b0C)', vocColdString.toFixed(1) + 'V / ' + maxDc + 'V max', check1Pass);
+  html += row('Hot Vmpp (' + tHigh + '\u00b0C)', vmppHotString.toFixed(1) + 'V / ' + mpptMin + 'V min', check2Pass);
+  html += row('STC Vmpp', vmppStcString.toFixed(1) + 'V / ' + mpptMax + 'V max', check3Pass);
+
+  let note = `Cold-Voc margin: ${marginPct.toFixed(1)}%. `;
+  if (check1Pass && marginPct < 3.0) {
+    note += `Technically passes, but under 3% margin is tight for a "record low" assumption - consider ${n-1} modules per string instead. `;
+  } else if (check1Pass) {
+    note += `Healthy margin. `;
+  } else {
+    note += `Exceeds the inverter's max DC voltage - this string length is unsafe as configured, reduce modules per string. `;
+  }
+  note += 'This checks string voltage safety only - one piece of a larger design process (cable sizing, layout, diagrams) that\'s still hands-on, not self-serve, for now.';
+
+  out.innerHTML = html + '<div class="calc-note">' + note + '</div>';
+}
+
+document.getElementById('calc-run').addEventListener('click', runCalc);
+runCalc();
+</script>
+
+</body>
+</html>
